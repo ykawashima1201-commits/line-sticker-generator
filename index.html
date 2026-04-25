@@ -1,0 +1,1444 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LINEスタンプ プロンプトジェネレーター</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@400;500;700;900&family=M+PLUS+Rounded+1c:wght@400;700;900&display=swap');
+
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+
+  :root {
+    --line-green: #06C755;
+    --line-green-dark: #04A546;
+    --pop-orange: #FF6B00;
+    --pop-yellow: #FFD93D;
+    --pop-pink: #FF6B9D;
+    --bg-cream: #FFF8E7;
+    --text-dark: #2C2C2A;
+    --text-mid: #6B6B68;
+    --border-soft: #E8E2D3;
+    --card-white: #FFFFFF;
+    --error-red: #E24B4A;
+    --shadow-pop: 6px 6px 0 rgba(0, 0, 0, 0.12);
+    --shadow-card: 0 4px 20px rgba(0, 0, 0, 0.06);
+  }
+
+  body {
+    font-family: 'Zen Maru Gothic', sans-serif;
+    background: var(--bg-cream);
+    background-image:
+      radial-gradient(circle at 10% 20%, rgba(255, 107, 0, 0.08) 0%, transparent 40%),
+      radial-gradient(circle at 90% 80%, rgba(6, 199, 85, 0.08) 0%, transparent 40%),
+      radial-gradient(circle at 50% 50%, rgba(255, 217, 61, 0.05) 0%, transparent 50%);
+    color: var(--text-dark);
+    min-height: 100vh;
+    line-height: 1.7;
+    padding: 24px 16px 60px;
+  }
+
+  .container {
+    max-width: 880px;
+    margin: 0 auto;
+  }
+
+  /* ヘッダー */
+  header {
+    text-align: center;
+    padding: 32px 16px 40px;
+  }
+
+  .logo-stamp {
+    display: inline-block;
+    background: var(--line-green);
+    color: white;
+    padding: 8px 20px;
+    border-radius: 32px;
+    font-weight: 700;
+    font-size: 13px;
+    letter-spacing: 0.05em;
+    margin-bottom: 16px;
+    box-shadow: var(--shadow-pop);
+    transform: rotate(-2deg);
+  }
+
+  h1 {
+    font-family: 'M PLUS Rounded 1c', sans-serif;
+    font-size: clamp(28px, 5vw, 40px);
+    font-weight: 900;
+    color: var(--text-dark);
+    margin-bottom: 12px;
+    letter-spacing: -0.02em;
+  }
+
+  h1 .accent {
+    color: var(--pop-orange);
+    position: relative;
+    display: inline-block;
+  }
+
+  h1 .accent::after {
+    content: '';
+    position: absolute;
+    bottom: -2px;
+    left: 0;
+    width: 100%;
+    height: 8px;
+    background: var(--pop-yellow);
+    z-index: -1;
+    border-radius: 4px;
+  }
+
+  .subtitle {
+    color: var(--text-mid);
+    font-size: 15px;
+    max-width: 560px;
+    margin: 0 auto;
+  }
+
+  /* カード */
+  .card {
+    background: var(--card-white);
+    border-radius: 20px;
+    padding: 28px;
+    box-shadow: var(--shadow-card);
+    border: 2px solid var(--border-soft);
+    margin-bottom: 24px;
+  }
+
+  .card-title {
+    font-family: 'M PLUS Rounded 1c', sans-serif;
+    font-size: 18px;
+    font-weight: 900;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .card-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    background: var(--pop-orange);
+    color: white;
+    border-radius: 50%;
+    font-size: 14px;
+    font-weight: 900;
+  }
+
+  /* フォーム */
+  .form-group {
+    margin-bottom: 20px;
+  }
+
+  .form-group:last-child {
+    margin-bottom: 0;
+  }
+
+  label {
+    display: block;
+    font-weight: 700;
+    margin-bottom: 8px;
+    color: var(--text-dark);
+    font-size: 14px;
+  }
+
+  label .required {
+    color: var(--error-red);
+    margin-left: 4px;
+    font-weight: 900;
+  }
+
+  label .hint {
+    font-weight: 400;
+    color: var(--text-mid);
+    font-size: 12px;
+    margin-left: 6px;
+  }
+
+  input[type="text"],
+  input[type="password"],
+  textarea {
+    width: 100%;
+    padding: 12px 16px;
+    border: 2px solid var(--border-soft);
+    border-radius: 12px;
+    font-family: inherit;
+    font-size: 15px;
+    background: #FAFAF7;
+    transition: border-color 0.2s, background 0.2s;
+  }
+
+  input[type="text"]:focus,
+  input[type="password"]:focus,
+  textarea:focus {
+    outline: none;
+    border-color: var(--line-green);
+    background: white;
+  }
+
+  textarea {
+    resize: vertical;
+    min-height: 80px;
+    line-height: 1.6;
+  }
+
+  /* ファイルアップロード */
+  .upload-area {
+    position: relative;
+    border: 3px dashed var(--border-soft);
+    border-radius: 16px;
+    padding: 28px 20px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    background: #FAFAF7;
+  }
+
+  .upload-area:hover {
+    border-color: var(--line-green);
+    background: #F4FBF6;
+  }
+
+  .upload-area.has-files {
+    border-style: solid;
+    border-color: var(--line-green);
+    background: #F4FBF6;
+  }
+
+  .upload-area input[type="file"] {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  .upload-icon {
+    font-size: 40px;
+    margin-bottom: 8px;
+  }
+
+  .upload-text {
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+
+  .upload-hint {
+    font-size: 12px;
+    color: var(--text-mid);
+  }
+
+  .preview-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+    gap: 12px;
+    margin-top: 16px;
+  }
+
+  .preview-item {
+    aspect-ratio: 1;
+    border-radius: 12px;
+    overflow: hidden;
+    border: 2px solid var(--border-soft);
+    position: relative;
+    background: white;
+  }
+
+  .preview-item img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .preview-remove {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    background: rgba(0,0,0,0.7);
+    color: white;
+    border: none;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: 14px;
+    line-height: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* 生成ボタン */
+  .btn-generate {
+    width: 100%;
+    padding: 18px;
+    background: var(--line-green);
+    color: white;
+    border: none;
+    border-radius: 16px;
+    font-family: 'M PLUS Rounded 1c', sans-serif;
+    font-size: 18px;
+    font-weight: 900;
+    cursor: pointer;
+    box-shadow: var(--shadow-pop);
+    transition: transform 0.1s, box-shadow 0.1s, background 0.2s;
+    letter-spacing: 0.02em;
+  }
+
+  .btn-generate:hover:not(:disabled) {
+    background: var(--line-green-dark);
+    transform: translate(-2px, -2px);
+    box-shadow: 8px 8px 0 rgba(0, 0, 0, 0.12);
+  }
+
+  .btn-generate:active:not(:disabled) {
+    transform: translate(2px, 2px);
+    box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.12);
+  }
+
+  .btn-generate:disabled {
+    background: #BBB;
+    cursor: not-allowed;
+    box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.06);
+  }
+
+  /* ステータス */
+  .status-area {
+    display: none;
+    margin: 24px 0;
+    padding: 20px;
+    border-radius: 16px;
+    background: white;
+    border: 2px solid var(--line-green);
+  }
+
+  .status-area.error {
+    border-color: var(--error-red);
+    background: #FEF1F0;
+  }
+
+  .status-area.show {
+    display: block;
+  }
+
+  .status-step {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 0;
+    font-size: 14px;
+  }
+
+  .status-step.done {
+    color: var(--line-green);
+    font-weight: 700;
+  }
+
+  .status-step.active {
+    color: var(--pop-orange);
+    font-weight: 700;
+  }
+
+  .status-step.pending {
+    color: var(--text-mid);
+  }
+
+  .spinner {
+    display: inline-block;
+    width: 16px;
+    height: 16px;
+    border: 2px solid var(--pop-orange);
+    border-top-color: transparent;
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+  }
+
+  @keyframes spin {
+    to { transform: rotate(360deg); }
+  }
+
+  /* 結果エリア */
+  .result-area {
+    display: none;
+  }
+
+  .result-area.show {
+    display: block;
+  }
+
+  .result-tabs {
+    display: flex;
+    gap: 4px;
+    margin-bottom: 0;
+    border-bottom: 3px solid var(--border-soft);
+    overflow-x: auto;
+  }
+
+  .tab {
+    padding: 12px 20px;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    font-family: inherit;
+    font-weight: 700;
+    color: var(--text-mid);
+    font-size: 14px;
+    border-radius: 12px 12px 0 0;
+    margin-bottom: -3px;
+    border-bottom: 3px solid transparent;
+    white-space: nowrap;
+    transition: color 0.2s, border-color 0.2s;
+  }
+
+  .tab.active {
+    color: var(--line-green);
+    border-bottom-color: var(--line-green);
+  }
+
+  .tab-content {
+    display: none;
+    padding: 24px 0;
+  }
+
+  .tab-content.active {
+    display: block;
+  }
+
+  .output-box {
+    position: relative;
+    background: #2C2C2A;
+    color: #F1EFE8;
+    padding: 20px;
+    border-radius: 12px;
+    font-family: 'Menlo', 'Consolas', monospace;
+    font-size: 13px;
+    line-height: 1.7;
+    max-height: 500px;
+    overflow: auto;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+
+  .copy-btn {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    background: var(--pop-orange);
+    color: white;
+    border: none;
+    padding: 6px 14px;
+    border-radius: 8px;
+    font-family: inherit;
+    font-weight: 700;
+    font-size: 12px;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+
+  .copy-btn:hover {
+    background: #E55F00;
+  }
+
+  .copy-btn.copied {
+    background: var(--line-green);
+  }
+
+  .download-btn {
+    display: inline-block;
+    background: var(--pop-orange);
+    color: white;
+    padding: 10px 20px;
+    border-radius: 10px;
+    text-decoration: none;
+    font-weight: 700;
+    font-size: 14px;
+    border: none;
+    cursor: pointer;
+    margin-top: 12px;
+    margin-right: 8px;
+    font-family: inherit;
+  }
+
+  .download-btn:hover {
+    background: #E55F00;
+  }
+
+  /* APIキー注意書き */
+  .api-notice {
+    background: #FEF8E0;
+    border: 2px solid var(--pop-yellow);
+    border-radius: 12px;
+    padding: 12px 16px;
+    margin-top: 12px;
+    font-size: 12px;
+    color: var(--text-dark);
+    line-height: 1.6;
+  }
+
+  .api-notice strong {
+    color: var(--pop-orange);
+  }
+
+  /* 単一プロンプトリスト */
+  .prompt-list {
+    display: grid;
+    gap: 12px;
+  }
+
+  .prompt-item {
+    background: #FAFAF7;
+    border: 2px solid var(--border-soft);
+    border-radius: 12px;
+    padding: 16px;
+    position: relative;
+  }
+
+  .prompt-item-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+
+  .prompt-num {
+    background: var(--pop-orange);
+    color: white;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 900;
+    font-size: 13px;
+    flex-shrink: 0;
+  }
+
+  .prompt-text {
+    font-weight: 700;
+    font-size: 15px;
+  }
+
+  .prompt-category {
+    margin-left: auto;
+    background: var(--line-green);
+    color: white;
+    padding: 2px 10px;
+    border-radius: 12px;
+    font-size: 11px;
+    font-weight: 700;
+  }
+
+  .prompt-body {
+    font-family: 'Menlo', 'Consolas', monospace;
+    font-size: 12px;
+    line-height: 1.6;
+    color: var(--text-dark);
+    background: white;
+    padding: 12px;
+    border-radius: 8px;
+    margin-top: 8px;
+  }
+
+  .prompt-copy-mini {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    background: white;
+    border: 1px solid var(--border-soft);
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-size: 11px;
+    cursor: pointer;
+    font-family: inherit;
+    font-weight: 700;
+  }
+
+  .prompt-copy-mini.copied {
+    background: var(--line-green);
+    color: white;
+    border-color: var(--line-green);
+  }
+
+  /* レスポンシブ */
+  @media (max-width: 600px) {
+    .card {
+      padding: 20px;
+    }
+    h1 {
+      font-size: 26px;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+
+  <header>
+    <div class="logo-stamp">🎨 STAMP MAKER AI</div>
+    <h1>LINEスタンプ <span class="accent">プロンプト</span> ジェネレーター</h1>
+    <p class="subtitle">写真をアップロードして、本人にそっくりなLINEスタンプ40種類のAI画像生成プロンプトを自動生成します。</p>
+  </header>
+
+  <!-- 入力フォーム -->
+  <div class="card">
+    <div class="card-title">
+      <span class="card-num">1</span>
+      APIキー設定
+    </div>
+    <div class="form-group">
+      <label>Anthropic APIキー <span class="required">*</span>
+        <span class="hint">sk-ant-... で始まるキー</span>
+      </label>
+      <input type="password" id="apiKey" placeholder="sk-ant-api03-..." autocomplete="off">
+      <div class="api-notice">
+        <strong>⚠️ 重要：</strong>APIキーは<strong>sk-ant-api03-</strong>で始まる文字列です。コピー時に余分なスペースが入らないようご注意ください。<br>
+        APIキーはこのブラウザ内でのみ使用され、サーバーに送信されることはありません。<br>
+        <a href="https://console.anthropic.com/settings/keys" target="_blank" style="color: var(--pop-orange); font-weight: 700;">👉 Anthropic Consoleでキーを取得</a>
+      </div>
+    </div>
+    
+    <!-- プロキシURLは隠しフィールド化（管理者が設定） -->
+    <input type="hidden" id="proxyUrl" value="https://sticker-proxy.y-kawashima1201.workers.dev">
+    
+    <details style="margin-top: 16px;">
+      <summary style="cursor: pointer; font-size: 13px; color: var(--text-mid); user-select: none;">⚙️ 詳細設定（通常は変更不要）</summary>
+      <div style="margin-top: 12px; padding: 12px; background: #FAFAF7; border-radius: 8px;">
+        <label style="font-size: 12px; font-weight: 700; margin-bottom: 6px; display: block;">プロキシURL</label>
+        <input type="text" id="proxyUrlVisible" style="font-size: 12px;" placeholder="https://your-worker.workers.dev">
+        <div style="font-size: 11px; color: var(--text-mid); margin-top: 6px;">
+          管理者が設定したCloudflare Workers のプロキシURLです。通常は変更不要。
+        </div>
+      </div>
+    </details>
+  </div>
+
+  <div class="card">
+    <div class="card-title">
+      <span class="card-num">2</span>
+      写真アップロード
+    </div>
+    <div class="form-group">
+      <label>キャラクターの写真 <span class="required">*</span>
+        <span class="hint">複数枚アップロード可能（最大5枚）</span>
+      </label>
+      <div class="upload-area" id="uploadArea">
+        <input type="file" id="photoInput" accept="image/*" multiple>
+        <div class="upload-icon">📸</div>
+        <div class="upload-text">クリックして写真を選択</div>
+        <div class="upload-hint">またはドラッグ&ドロップ（JPG / PNG）</div>
+      </div>
+      <div class="preview-grid" id="previewGrid"></div>
+    </div>
+
+    <div class="form-group">
+      <label>写真の説明 <span class="required">*</span>
+        <span class="hint">どんなシーンの写真か</span>
+      </label>
+      <textarea id="photoDesc" placeholder="例：1枚目は議員時代のオレンジ背景の宣材写真、2枚目はバレーボール指導時のカジュアル写真">畑仕事をしている様子</textarea>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">
+      <span class="card-num">3</span>
+      キャラクター情報
+    </div>
+    <div class="form-group">
+      <label>キャラクター名 <span class="required">*</span></label>
+      <input type="text" id="charName" placeholder="例：イケイケちゃん" value="かわひま">
+    </div>
+    <div class="form-group">
+      <label>キャラクター概要 <span class="required">*</span>
+        <span class="hint">職業・性格・好きなもの・特徴的アイテムなど</span>
+      </label>
+      <textarea id="charDesc" rows="5" placeholder="例：さんむ市議員で、地元の活性化に尽力するまじめすぎる男。涙もろく仁義に熱い、バレーボール指導者、シルバーのボルボに乗る車好き">日々里山の開拓をしています。道をつくり、畑をつくり、野菜を栽培しながら、雉や猪に野菜を食べられながら、楽しく過ごしている</textarea>
+    </div>
+  </div>
+
+  <button class="btn-generate" id="generateBtn">✨ 40種類のスタンププロンプトを生成する</button>
+
+  <!-- ステータス -->
+  <div class="status-area" id="statusArea">
+    <div id="statusContent"></div>
+  </div>
+
+  <!-- 結果エリア -->
+  <div class="result-area" id="resultArea">
+    <div class="card" style="margin-top: 24px;">
+      <div class="card-title">
+        <span class="card-num">✓</span>
+        生成完了！
+      </div>
+      <div style="margin-bottom: 16px; color: var(--text-mid); font-size: 14px;">
+        以下のメインプロンプトを画像生成AIに入力すると、<strong style="color: var(--pop-orange);">40個全てのスタンプが1枚のグリッド画像</strong>として生成されます（8列×5行）。
+      </div>
+
+      <button class="download-btn" id="downloadAllBtn">📥 全データをYAMLでダウンロード</button>
+      <button class="download-btn" id="downloadJsonBtn" style="background: var(--line-green);">📥 JSONでダウンロード</button>
+
+      <div class="result-tabs">
+        <button class="tab active" data-tab="prompts">🎨 メインプロンプト</button>
+        <button class="tab" data-tab="face">👤 顔特徴解析</button>
+        <button class="tab" data-tab="yaml">📄 YAML全文</button>
+      </div>
+
+      <div class="tab-content active" id="tab-prompts">
+        <div class="prompt-list" id="promptList"></div>
+      </div>
+
+      <div class="tab-content" id="tab-face">
+        <div class="output-box" id="faceOutput">
+          <button class="copy-btn" data-target="faceOutput">コピー</button>
+        </div>
+      </div>
+
+      <div class="tab-content" id="tab-yaml">
+        <div class="output-box" id="yamlOutput">
+          <button class="copy-btn" data-target="yamlOutput">コピー</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ========================
+// 状態管理
+// ========================
+const state = {
+  photos: [], // { name, dataUrl, base64, mediaType }
+  faceFeatures: null,
+  yamlOutput: null,
+  jsonOutput: null,
+  gridPromptJa: null,
+  gridPromptEn: null,
+};
+
+// ========================
+// 写真アップロード処理
+// ========================
+const photoInput = document.getElementById('photoInput');
+const uploadArea = document.getElementById('uploadArea');
+const previewGrid = document.getElementById('previewGrid');
+
+photoInput.addEventListener('change', (e) => {
+  handleFiles(e.target.files);
+});
+
+// ドラッグ&ドロップ
+uploadArea.addEventListener('dragover', (e) => {
+  e.preventDefault();
+  uploadArea.classList.add('has-files');
+});
+uploadArea.addEventListener('dragleave', () => {
+  if (state.photos.length === 0) uploadArea.classList.remove('has-files');
+});
+uploadArea.addEventListener('drop', (e) => {
+  e.preventDefault();
+  handleFiles(e.dataTransfer.files);
+});
+
+function handleFiles(files) {
+  if (state.photos.length + files.length > 5) {
+    alert('写真は最大5枚までです');
+    return;
+  }
+
+  Array.from(files).forEach(file => {
+    if (!file.type.startsWith('image/')) return;
+
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      const dataUrl = e.target.result;
+      const base64 = dataUrl.split(',')[1];
+      const mediaType = file.type;
+
+      state.photos.push({
+        name: file.name,
+        dataUrl,
+        base64,
+        mediaType,
+      });
+
+      renderPreviews();
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+function renderPreviews() {
+  previewGrid.innerHTML = state.photos.map((photo, idx) => `
+    <div class="preview-item">
+      <img src="${photo.dataUrl}" alt="preview">
+      <button class="preview-remove" data-idx="${idx}">×</button>
+    </div>
+  `).join('');
+
+  if (state.photos.length > 0) {
+    uploadArea.classList.add('has-files');
+  } else {
+    uploadArea.classList.remove('has-files');
+  }
+
+  document.querySelectorAll('.preview-remove').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const idx = parseInt(btn.dataset.idx);
+      state.photos.splice(idx, 1);
+      renderPreviews();
+    });
+  });
+}
+
+// ========================
+// ベースプロンプト定義
+// ========================
+const BASE_PROMPT = "Japanese LINE Sticker style, thick bold outlines, flat cel-shading, chibi character 2-head high, expressive facial features, completely transparent background with alpha channel. Character: Middle-aged Japanese man with short neat hair, wearing a navy suit or white shirt.";
+
+const POSE_PREFIX_JA = "2頭身デフォルメ、LINEスタンプ風アニメ調、太い黒主線、完全透過背景（アルファチャンネル付きPNG）、黒髪短め男性キャラクター、";
+
+// ========================
+// 40種類のスタンプ定義
+// ========================
+const STAMP_DEFINITIONS = [
+  // 挨拶 4
+  { id: 1, category: "挨拶", text: "おはよう！", text_color: "#FF6B00", text_position: "上部" },
+  { id: 2, category: "挨拶", text: "よろしく！", text_color: "#1A2E4A", text_position: "下部" },
+  { id: 3, category: "挨拶", text: "おつかれ〜", text_color: "#D4A017", text_position: "下部" },
+  { id: 4, category: "挨拶", text: "またね！", text_color: "#FF6B00", text_position: "上部" },
+  // 肯定/否定 4
+  { id: 5, category: "肯定", text: "オッケー！", text_color: "#FF6B00", text_position: "上部" },
+  { id: 6, category: "肯定", text: "まかせて！", text_color: "#1A2E4A", text_position: "下部" },
+  { id: 7, category: "否定", text: "ちょっと待って", text_color: "#D4A017", text_position: "上部" },
+  { id: 8, category: "否定", text: "それはNG！", text_color: "#CC0000", text_position: "下部" },
+  // 感謝/謝罪 4
+  { id: 9, category: "感謝", text: "ありがとう！", text_color: "#FF6B00", text_position: "上部" },
+  { id: 10, category: "感謝", text: "感謝です！", text_color: "#D4A017", text_position: "下部" },
+  { id: 11, category: "謝罪", text: "ごめんなさい！", text_color: "#CC0000", text_position: "上部" },
+  { id: 12, category: "謝罪", text: "すみません…", text_color: "#1A2E4A", text_position: "下部" },
+  // 喜び 4
+  { id: 13, category: "喜び", text: "やったー！", text_color: "#FF6B00", text_position: "上部" },
+  { id: 14, category: "喜び", text: "最高〜！", text_color: "#D4A017", text_position: "下部" },
+  { id: 15, category: "喜び", text: "うれしい！", text_color: "#FF6B00", text_position: "上部" },
+  { id: 16, category: "喜び", text: "感動した！", text_color: "#1A2E4A", text_position: "下部" },
+  // 怒り/困惑 4
+  { id: 17, category: "怒り", text: "喝！", text_color: "#CC0000", text_position: "上部" },
+  { id: 18, category: "怒り", text: "むむむ…", text_color: "#CC0000", text_position: "下部" },
+  { id: 19, category: "困惑", text: "え？どういうこと？", text_color: "#D4A017", text_position: "上部" },
+  { id: 20, category: "困惑", text: "うーん…", text_color: "#1A2E4A", text_position: "下部" },
+  // 悲しみ/体調 4
+  { id: 21, category: "悲しみ", text: "つらい…", text_color: "#6699CC", text_position: "下部" },
+  { id: 22, category: "悲しみ", text: "へこんだ…", text_color: "#6699CC", text_position: "上部" },
+  { id: 23, category: "体調", text: "つかれた〜", text_color: "#888888", text_position: "下部" },
+  { id: 24, category: "体調", text: "風邪ひいた…", text_color: "#6699CC", text_position: "上部" },
+  // 驚き 4
+  { id: 25, category: "驚き", text: "え！？マジで！？", text_color: "#FF6B00", text_position: "上部" },
+  { id: 26, category: "驚き", text: "びっくり！", text_color: "#FF6B00", text_position: "下部" },
+  { id: 27, category: "驚き", text: "信じられない！", text_color: "#CC0000", text_position: "上部" },
+  { id: 28, category: "驚き", text: "なんと！", text_color: "#D4A017", text_position: "下部" },
+  // 日常動作 4
+  { id: 29, category: "日常動作", text: "いただきます！", text_color: "#FF6B00", text_position: "上部" },
+  { id: 30, category: "日常動作", text: "運動するぞ！", text_color: "#FF6B00", text_position: "下部" },
+  { id: 31, category: "日常動作", text: "ドライブ行こ！", text_color: "#D4A017", text_position: "上部" },
+  { id: 32, category: "日常動作", text: "仕事します！", text_color: "#1A2E4A", text_position: "下部" },
+  // リアクション 4
+  { id: 33, category: "リアクション", text: "それな！", text_color: "#FF6B00", text_position: "上部" },
+  { id: 34, category: "リアクション", text: "わかる！", text_color: "#D4A017", text_position: "下部" },
+  { id: 35, category: "リアクション", text: "がんばれ！", text_color: "#FF6B00", text_position: "上部" },
+  { id: 36, category: "リアクション", text: "なるほど〜", text_color: "#1A2E4A", text_position: "下部" },
+  // ネタ 4
+  { id: 37, category: "ネタ", text: "決め顔！", text_color: "#1A2E4A", text_position: "上部" },
+  { id: 38, category: "ネタ", text: "涙腺崩壊！", text_color: "#6699CC", text_position: "下部" },
+  { id: 39, category: "ネタ", text: "全力ダッシュ！", text_color: "#FF6B00", text_position: "上部" },
+  { id: 40, category: "挨拶", text: "おやすみ！", text_color: "#1A2E4A", text_position: "下部" },
+];
+
+// ========================
+// ステータス更新
+// ========================
+const statusArea = document.getElementById('statusArea');
+const statusContent = document.getElementById('statusContent');
+
+function updateStatus(steps, isError = false) {
+  statusArea.classList.add('show');
+  if (isError) statusArea.classList.add('error');
+  else statusArea.classList.remove('error');
+
+  statusContent.innerHTML = steps.map(step => {
+    let icon = '';
+    if (step.status === 'done') icon = '✅';
+    else if (step.status === 'active') icon = '<span class="spinner"></span>';
+    else if (step.status === 'error') icon = '❌';
+    else icon = '⏳';
+
+    return `<div class="status-step ${step.status}">${icon} ${step.label}</div>`;
+  }).join('');
+}
+
+// ========================
+// Claude API 呼び出し（プロキシ経由）
+// ========================
+async function callClaudeAPI(apiKey, messages, proxyUrl) {
+  // APIキーの検証
+  const cleanKey = apiKey.trim();
+  if (!cleanKey) {
+    throw new Error('APIキーが空です');
+  }
+  if (!cleanKey.startsWith('sk-ant-')) {
+    throw new Error('APIキーの形式が正しくありません。sk-ant- で始まる必要があります。');
+  }
+
+  // プロキシURLの検証
+  const cleanProxyUrl = proxyUrl.trim();
+  if (!cleanProxyUrl) {
+    throw new Error('プロキシURLが入力されていません');
+  }
+  if (!cleanProxyUrl.startsWith('https://')) {
+    throw new Error('プロキシURLはhttps://で始まる必要があります');
+  }
+
+  const response = await fetch(cleanProxyUrl, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'x-api-key': cleanKey,
+    },
+    body: JSON.stringify({
+      model: 'claude-sonnet-4-20250514',
+      max_tokens: 8000,
+      messages: messages,
+    }),
+  });
+
+  if (!response.ok) {
+    const errText = await response.text();
+    let errMsg = `APIエラー (${response.status})`;
+    try {
+      const errJson = JSON.parse(errText);
+      if (errJson.error && errJson.error.message) {
+        errMsg += `: ${errJson.error.message}`;
+      }
+    } catch (e) {
+      errMsg += `: ${errText.substring(0, 200)}`;
+    }
+    
+    // 401エラーの場合は具体的なメッセージ
+    if (response.status === 401) {
+      errMsg = 'APIキーが無効です。Anthropic Consoleで正しいAPIキーを確認してください。https://console.anthropic.com/settings/keys';
+    }
+    
+    throw new Error(errMsg);
+  }
+
+  const data = await response.json();
+  const textBlock = data.content.find(b => b.type === 'text');
+  if (!textBlock) throw new Error('応答にテキストが含まれていません');
+  return textBlock.text;
+}
+
+// ========================
+// ステップ1: 顔特徴解析
+// ========================
+async function analyzeFace(apiKey, proxyUrl, photos, photoDesc) {
+  const content = [];
+
+  photos.forEach(photo => {
+    content.push({
+      type: 'image',
+      source: {
+        type: 'base64',
+        media_type: photo.mediaType,
+        data: photo.base64,
+      },
+    });
+  });
+
+  content.push({
+    type: 'text',
+    text: `あなたはプロのキャラクターデザイナーです。提供された写真から、人物の顔の特徴を詳細に観察して言語化してください。
+
+【写真の説明】
+${photoDesc}
+
+以下の項目について、画像生成AI（Gemini Imagen）で再現可能なレベルで具体的に記述してください。日本語と英語の両方で記述してください。
+
+# 観察項目
+1. 顔の輪郭・骨格（丸い・四角い・面長など）
+2. 髪型（長さ、分け目、色、質感）
+3. 目（形、大きさ、二重/一重、目尻の特徴、笑った時の変化）
+4. 眉毛(形、太さ、濃さ)
+5. 鼻(形、高さ)
+6. 口・笑顔(歯の見え方、口角、特徴的な笑い方)
+7. 肌の色・質感
+8. 年齢感
+9. アクセサリーや装飾(ピアス、メガネなど)
+10. 全体の印象・雰囲気(明るい、誠実そう、力強いなど)
+
+# 出力形式（厳密に守ってください）
+\`\`\`yaml
+face_features_ja: |
+  [日本語での詳細な顔特徴記述。各項目を含む3-5文]
+face_features_en: |
+  [English detailed face description for image generation AI. Must include all observation items in 3-5 sentences]
+key_phrases_en:
+  - [短い英語フレーズ1（例：warm friendly smile with crescent-shaped eyes）]
+  - [短い英語フレーズ2]
+  - [短い英語フレーズ3]
+  - [短い英語フレーズ4]
+  - [短い英語フレーズ5]
+\`\`\`
+
+YAML以外のテキストは出力しないでください。`
+  });
+
+  const response = await callClaudeAPI(apiKey, [
+    { role: 'user', content }
+  ], proxyUrl);
+
+  // YAMLブロック抽出
+  const yamlMatch = response.match(/```yaml\s*([\s\S]*?)```/);
+  const yamlText = yamlMatch ? yamlMatch[1].trim() : response.trim();
+  return yamlText;
+}
+
+// ========================
+// ステップ2: 40個グリッド用の統合プロンプト生成
+// ========================
+async function generatePoses(apiKey, proxyUrl, charName, charDesc, faceFeatures) {
+  const stampListText = STAMP_DEFINITIONS.map(s =>
+    `${s.id}. [${s.category}] "${s.text}" (テキスト位置:${s.text_position}, 色:${s.text_color})`
+  ).join('\n');
+
+  const prompt = `あなたはLINEスタンプのヒットメーカーです。以下のキャラクターについて、40種類のスタンプを**1枚の画像にグリッド配置**するための画像生成プロンプトを作成してください。
+
+# キャラクター名
+${charName}
+
+# キャラクター概要
+${charDesc}
+
+# 顔の特徴（必ず反映）
+${faceFeatures}
+
+# 40種類のスタンプリスト
+${stampListText}
+
+# 指示
+**1枚の画像に40個全てを配置する統合プロンプト**を生成してください。
+
+## グリッドレイアウト
+- 8列×5行（合計40個）
+- 各セルは正方形、LINEスタンプ風の2頭身デフォルメキャラクター
+- 各セルに対応するテキスト（日本語）を配置
+- 白背景、太い黒主線、フラットカラー
+
+## 出力形式（JSON）
+\`\`\`json
+{
+  "grid_prompt_ja": "8列×5行のグリッドレイアウトで40個のLINEスタンプを配置。各スタンプは... [日本語での詳細な指示、各スタンプの簡潔な説明を含む]",
+  "grid_prompt_en": "Grid layout of 40 LINE stickers in 8 columns x 5 rows. Each sticker shows [character description]. Top row: 1.waving happily with text 'おはよう!', 2.welcoming gesture with 'よろしく!', ... [40個全ての簡潔な英語記述]",
+  "individual_stamps": [
+    {"id": 1, "pose_ja": "右手を振り上げて元気に挨拶", "pose_en": "waving hand energetically"},
+    {"id": 2, "pose_ja": "両手を広げて歓迎", "pose_en": "welcoming with open arms"},
+    ...（40個全て）
+  ]
+}
+\`\`\`
+
+JSONのみ出力してください。`;
+
+  const response = await callClaudeAPI(apiKey, [
+    { role: 'user', content: prompt }
+  ], proxyUrl);
+
+  // JSONブロック抽出
+  const jsonMatch = response.match(/```json\s*([\s\S]*?)```/);
+  const jsonText = jsonMatch ? jsonMatch[1].trim() : response.trim();
+
+  try {
+    const result = JSON.parse(jsonText);
+    return result;
+  } catch (e) {
+    throw new Error('グリッドプロンプト生成のJSONパースに失敗しました: ' + e.message);
+  }
+}
+
+// ========================
+// ステップ3: 最終YAML/JSON組み立て（グリッド版）
+// ========================
+function buildFinalOutput(charName, charDesc, faceFeaturesYaml, gridData) {
+  // 顔特徴YAMLをパースしてキー取り出し
+  const faceFeaturesJa = (faceFeaturesYaml.match(/face_features_ja:\s*\|([\s\S]*?)(?=\nface_features_en:|$)/) || [])[1] || '';
+  const faceFeaturesEn = (faceFeaturesYaml.match(/face_features_en:\s*\|([\s\S]*?)(?=\nkey_phrases_en:|$)/) || [])[1] || '';
+
+  const keyPhrasesMatch = faceFeaturesYaml.match(/key_phrases_en:\s*\n([\s\S]*?)$/);
+  const keyPhrases = keyPhrasesMatch ? keyPhrasesMatch[1].split('\n').filter(l => l.trim().startsWith('-')).map(l => l.replace(/^\s*-\s*/, '').trim()) : [];
+
+  // グリッドプロンプトに顔特徴を統合
+  const fullGridPromptJa = `${POSE_PREFIX_JA}${faceFeaturesJa.trim().split('\n').map(s => s.trim()).filter(Boolean).join('')}、${gridData.grid_prompt_ja}、完全透過背景（PNG）、背景は一切描かず完全に透明にする`;
+  
+  const fullGridPromptEn = `${BASE_PROMPT} ${faceFeaturesEn.trim().replace(/\n/g, ' ')} ${gridData.grid_prompt_en}. CRITICAL: Completely transparent background (PNG alpha channel), NO white background, NO colors in background, pure transparency. 8 columns x 5 rows grid layout, 40 stickers total, each sticker 370x320px equivalent size, transparent PNG format with alpha channel.`;
+
+  // 個別スタンプ情報（参考用）
+  const panels = STAMP_DEFINITIONS.map(stamp => {
+    const poseData = gridData.individual_stamps?.find(p => p.id === stamp.id) || { pose_ja: '', pose_en: '' };
+    return {
+      ...stamp,
+      pose_ja: poseData.pose_ja,
+      pose_en: poseData.pose_en,
+    };
+  });
+
+  // JSON形式
+  const json = {
+    character: {
+      name: charName,
+      description: charDesc,
+      face_features_ja: faceFeaturesJa.trim(),
+      face_features_en: faceFeaturesEn.trim(),
+      key_phrases_en: keyPhrases,
+    },
+    style: {
+      base_prompt_en: BASE_PROMPT,
+      pose_prefix_ja: POSE_PREFIX_JA,
+      background: "白色（透過処理用）",
+      art_style: "太い黒主線、アニメ調のフラットカラー塗り、2-2.5頭身デフォルメ",
+    },
+    grid_layout: {
+      format: "8列×5行 グリッドレイアウト（合計40個）",
+      image_size: "推奨 2960x1600px（各セル370x320px相当）",
+    },
+    main_prompt_ja: fullGridPromptJa,
+    main_prompt_en: fullGridPromptEn,
+    individual_stamps_reference: panels,
+    export: {
+      file_type: "PNG（透過背景）",
+      note: "この1枚の画像に40個全てのスタンプが含まれます",
+    },
+  };
+
+  // YAML形式（手動構築）
+  const escapeYaml = (s) => s.replace(/"/g, '\\"');
+  const indentBlock = (text, indent) => text.split('\n').map(l => indent + l).join('\n');
+
+  let yaml = `# キャラクター設定\n`;
+  yaml += `characters:\n`;
+  yaml += `  character_1:\n`;
+  yaml += `    name: ${charName}\n`;
+  yaml += `    description: |\n`;
+  yaml += indentBlock(charDesc, '      ') + '\n';
+  yaml += `    face_features_ja: |\n`;
+  yaml += indentBlock(faceFeaturesJa.trim(), '      ') + '\n';
+  yaml += `    face_features_en: |\n`;
+  yaml += indentBlock(faceFeaturesEn.trim(), '      ') + '\n';
+  yaml += `    key_phrases_en:\n`;
+  keyPhrases.forEach(p => yaml += `      - "${escapeYaml(p)}"\n`);
+  yaml += '\n';
+
+  yaml += `# スタイル設定\n`;
+  yaml += `style:\n`;
+  yaml += `  base_prompt_en: |\n`;
+  yaml += `    ${BASE_PROMPT}\n`;
+  yaml += `  pose_prefix_ja: "${POSE_PREFIX_JA}"\n`;
+  yaml += `  background: 白色（透過処理用）\n`;
+  yaml += `  art_style: 太い黒主線、アニメ調のフラットカラー塗り、2-2.5頭身デフォルメ\n\n`;
+
+  yaml += `# グリッドレイアウト設定\n`;
+  yaml += `grid_layout:\n`;
+  yaml += `  format: 8列×5行（合計40個のスタンプを1枚の画像に配置）\n`;
+  yaml += `  image_size: 推奨 2960x1600px（各セル370x320px相当）\n\n`;
+
+  yaml += `# メインプロンプト（日本語）\n`;
+  yaml += `main_prompt_ja: |\n`;
+  yaml += indentBlock(fullGridPromptJa, '  ') + '\n\n';
+
+  yaml += `# メインプロンプト（英語 - Gemini Imagen用）\n`;
+  yaml += `main_prompt_en: |\n`;
+  yaml += indentBlock(fullGridPromptEn, '  ') + '\n\n';
+
+  yaml += `# 個別スタンプ参考情報（40個）\n`;
+  yaml += `individual_stamps_reference:\n`;
+  panels.forEach(p => {
+    yaml += `  - id: ${p.id}\n`;
+    yaml += `    category: ${p.category}\n`;
+    yaml += `    text: "${escapeYaml(p.text)}"\n`;
+    yaml += `    text_color: "${p.text_color}"\n`;
+    yaml += `    text_position: ${p.text_position}\n`;
+    yaml += `    pose_ja: ${p.pose_ja}\n`;
+    yaml += `    pose_en: ${p.pose_en}\n`;
+  });
+
+  yaml += `\n# 出力設定\n`;
+  yaml += `export_format:\n`;
+  yaml += `  file_type: PNG（透過背景）\n`;
+  yaml += `  note: この1枚の画像に40個全てのスタンプが含まれます\n`;
+
+  return { json, yaml, panels, gridPromptJa: fullGridPromptJa, gridPromptEn: fullGridPromptEn };
+}
+
+// ========================
+// メイン生成処理
+// ========================
+const generateBtn = document.getElementById('generateBtn');
+const resultArea = document.getElementById('resultArea');
+
+generateBtn.addEventListener('click', async () => {
+  // プロキシURLは隠しフィールドから取得、詳細設定で上書きされていればそちらを優先
+  const proxyUrlVisible = document.getElementById('proxyUrlVisible').value.trim();
+  const proxyUrlHidden = document.getElementById('proxyUrl').value.trim();
+  const proxyUrl = proxyUrlVisible || proxyUrlHidden;
+  
+  const apiKey = document.getElementById('apiKey').value.trim();
+  const photoDesc = document.getElementById('photoDesc').value.trim();
+  const charName = document.getElementById('charName').value.trim();
+  const charDesc = document.getElementById('charDesc').value.trim();
+
+  // バリデーション
+  if (!proxyUrl || proxyUrl.includes('YOUR-WORKER-URL')) { 
+    alert('管理者に連絡してください：プロキシURLが設定されていません。'); 
+    return; 
+  }
+  if (!apiKey) { alert('APIキーを入力してください'); return; }
+  if (state.photos.length === 0) { alert('写真を1枚以上アップロードしてください'); return; }
+  if (!photoDesc) { alert('写真の説明を入力してください'); return; }
+  if (!charName) { alert('キャラクター名を入力してください'); return; }
+  if (!charDesc) { alert('キャラクター概要を入力してください'); return; }
+
+  generateBtn.disabled = true;
+  generateBtn.textContent = '⏳ 生成中...';
+  resultArea.classList.remove('show');
+
+  const steps = [
+    { label: 'ステップ1: 写真から顔の特徴を解析中（Claude Vision）...', status: 'active' },
+    { label: 'ステップ2: 40個のスタンプを1枚のグリッド画像にするプロンプトを生成中（Claude）...', status: 'pending' },
+    { label: 'ステップ3: プロンプトを最終組み立て中...', status: 'pending' },
+  ];
+  updateStatus(steps);
+
+  try {
+    // ステップ1
+    const faceFeatures = await analyzeFace(apiKey, proxyUrl, state.photos, photoDesc);
+    state.faceFeatures = faceFeatures;
+    steps[0].status = 'done';
+    steps[0].label = 'ステップ1: 顔の特徴解析 完了 ✓';
+    steps[1].status = 'active';
+    updateStatus(steps);
+
+    // ステップ2
+    const gridData = await generatePoses(apiKey, proxyUrl, charName, charDesc, faceFeatures);
+    steps[1].status = 'done';
+    steps[1].label = `ステップ2: 40個グリッドプロンプト生成 完了 ✓`;
+    steps[2].status = 'active';
+    updateStatus(steps);
+
+    // ステップ3
+    const { json, yaml, panels, gridPromptJa, gridPromptEn } = buildFinalOutput(charName, charDesc, faceFeatures, gridData);
+    state.yamlOutput = yaml;
+    state.jsonOutput = json;
+    state.gridPromptJa = gridPromptJa;
+    state.gridPromptEn = gridPromptEn;
+    steps[2].status = 'done';
+    steps[2].label = 'ステップ3: 最終組み立て 完了 ✓';
+    updateStatus(steps);
+
+    // 表示
+    renderResults(faceFeatures, yaml, panels, gridPromptJa, gridPromptEn);
+    resultArea.classList.add('show');
+    resultArea.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+  } catch (e) {
+    console.error(e);
+    steps.forEach(s => { if (s.status === 'active') s.status = 'error'; });
+    steps.push({ label: `エラー: ${e.message}`, status: 'error' });
+    updateStatus(steps, true);
+  } finally {
+    generateBtn.disabled = false;
+    generateBtn.textContent = '✨ 40種類のスタンププロンプトを生成する';
+  }
+});
+
+// ========================
+// 結果表示
+// ========================
+function renderResults(faceYaml, yaml, panels, gridPromptJa, gridPromptEn) {
+  // 顔特徴
+  const faceOutput = document.getElementById('faceOutput');
+  faceOutput.innerHTML = `<button class="copy-btn" data-target="faceOutput">コピー</button>${escapeHtml(faceYaml)}`;
+
+  // YAML全文
+  const yamlOutput = document.getElementById('yamlOutput');
+  yamlOutput.innerHTML = `<button class="copy-btn" data-target="yamlOutput">コピー</button>${escapeHtml(yaml)}`;
+
+  // メイングリッドプロンプト
+  const promptList = document.getElementById('promptList');
+  promptList.innerHTML = `
+    <div style="background: var(--pop-yellow); border: 2px solid var(--pop-orange); border-radius: 16px; padding: 20px; margin-bottom: 24px;">
+      <div style="font-family: 'M PLUS Rounded 1c', sans-serif; font-size: 18px; font-weight: 900; margin-bottom: 12px; color: var(--text-dark);">
+        🎨 メインプロンプト（40個を1枚のグリッド画像に）
+      </div>
+      <div style="font-size: 13px; color: var(--text-mid); margin-bottom: 16px;">
+        このプロンプトを画像生成AIに入れると、8列×5行のグリッドで40個全てのスタンプが1枚の画像として生成されます。
+      </div>
+      
+      <div style="margin-bottom: 16px;">
+        <div style="font-size: 12px; font-weight: 700; color: var(--text-mid); margin-bottom: 6px;">🌐 英語プロンプト（Gemini Imagen推奨）</div>
+        <div class="prompt-body" style="background: #2C2C2A; color: #F1EFE8; padding: 16px; border-radius: 10px; font-family: 'Menlo', monospace; font-size: 12px; line-height: 1.7; max-height: 300px; overflow: auto;">${escapeHtml(gridPromptEn)}</div>
+        <button class="download-btn" id="copyGridEn" style="margin-top: 8px;">📋 英語プロンプトをコピー</button>
+      </div>
+
+      <div>
+        <div style="font-size: 12px; font-weight: 700; color: var(--text-mid); margin-bottom: 6px;">🇯🇵 日本語プロンプト</div>
+        <div class="prompt-body" style="background: #2C2C2A; color: #F1EFE8; padding: 16px; border-radius: 10px; font-family: 'Menlo', monospace; font-size: 12px; line-height: 1.7; max-height: 300px; overflow: auto;">${escapeHtml(gridPromptJa)}</div>
+        <button class="download-btn" id="copyGridJa" style="margin-top: 8px;">📋 日本語プロンプトをコピー</button>
+      </div>
+    </div>
+
+    <div style="font-size: 14px; font-weight: 700; color: var(--text-mid); margin-bottom: 12px; padding-top: 12px; border-top: 2px solid var(--border-soft);">
+      📚 個別スタンプ参考情報（40個）
+    </div>
+    <div style="font-size: 12px; color: var(--text-mid); margin-bottom: 16px;">
+      以下は各スタンプの詳細情報です。メインプロンプトで1枚のグリッド画像を生成する際の参考にしてください。
+    </div>
+  `;
+
+  promptList.innerHTML += panels.map(p => `
+    <div class="prompt-item">
+      <div class="prompt-item-header">
+        <div class="prompt-num">${p.id}</div>
+        <div class="prompt-text">「${p.text}」</div>
+        <div class="prompt-category">${p.category}</div>
+      </div>
+      <div style="margin-top: 12px;">
+        <div style="font-size: 11px; font-weight: 700; color: var(--text-mid); margin-bottom: 4px;">日本語説明</div>
+        <div style="font-size: 13px; line-height: 1.6; color: var(--text-dark); padding: 8px; background: white; border-radius: 6px;">${escapeHtml(p.pose_ja || '(生成中...)')}</div>
+      </div>
+      <div style="margin-top: 8px;">
+        <div style="font-size: 11px; font-weight: 700; color: var(--text-mid); margin-bottom: 4px;">英語説明</div>
+        <div style="font-size: 12px; line-height: 1.6; color: var(--text-dark); padding: 8px; background: white; border-radius: 6px; font-family: monospace;">${escapeHtml(p.pose_en || '(generating...)')}</div>
+      </div>
+    </div>
+  `).join('');
+
+  // コピーボタン
+  document.querySelectorAll('.copy-btn').forEach(btn => {
+    btn.addEventListener('click', async (e) => {
+      const target = btn.dataset.target;
+      const text = target === 'faceOutput' ? state.faceFeatures : state.yamlOutput;
+      try {
+        await navigator.clipboard.writeText(text);
+        btn.textContent = 'コピー完了 ✓';
+        btn.classList.add('copied');
+        setTimeout(() => {
+          btn.textContent = 'コピー';
+          btn.classList.remove('copied');
+        }, 1500);
+      } catch (err) {
+        alert('コピーに失敗しました');
+      }
+    });
+  });
+
+  // グリッドプロンプトコピーボタン
+  const copyGridEnBtn = document.getElementById('copyGridEn');
+  const copyGridJaBtn = document.getElementById('copyGridJa');
+  
+  if (copyGridEnBtn) {
+    copyGridEnBtn.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(gridPromptEn);
+        copyGridEnBtn.textContent = '✓ コピー完了';
+        copyGridEnBtn.style.background = 'var(--line-green)';
+        setTimeout(() => {
+          copyGridEnBtn.textContent = '📋 英語プロンプトをコピー';
+          copyGridEnBtn.style.background = 'var(--pop-orange)';
+        }, 1500);
+      } catch (err) {
+        alert('コピーに失敗しました: ' + err.message);
+      }
+    });
+  }
+
+  if (copyGridJaBtn) {
+    copyGridJaBtn.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(gridPromptJa);
+        copyGridJaBtn.textContent = '✓ コピー完了';
+        copyGridJaBtn.style.background = 'var(--line-green)';
+        setTimeout(() => {
+          copyGridJaBtn.textContent = '📋 日本語プロンプトをコピー';
+          copyGridJaBtn.style.background = 'var(--pop-orange)';
+        }, 1500);
+      } catch (err) {
+        alert('コピーに失敗しました: ' + err.message);
+      }
+    });
+  }
+}
+
+function escapeHtml(s) {
+  return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
+// ========================
+// タブ切替
+// ========================
+document.querySelectorAll('.tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+    tab.classList.add('active');
+    document.getElementById('tab-' + tab.dataset.tab).classList.add('active');
+  });
+});
+
+// ========================
+// ダウンロード
+// ========================
+document.getElementById('downloadAllBtn').addEventListener('click', () => {
+  if (!state.yamlOutput) {
+    alert('まずプロンプトを生成してください');
+    return;
+  }
+  const blob = new Blob([state.yamlOutput], { type: 'text/plain;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  const charName = document.getElementById('charName').value.trim() || 'sticker';
+  a.href = url;
+  a.download = `${charName}_stickers.yaml`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(url), 100);
+});
+
+document.getElementById('downloadJsonBtn').addEventListener('click', () => {
+  if (!state.jsonOutput) {
+    alert('まずプロンプトを生成してください');
+    return;
+  }
+  const blob = new Blob([JSON.stringify(state.jsonOutput, null, 2)], { type: 'application/json;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  const charName = document.getElementById('charName').value.trim() || 'sticker';
+  a.href = url;
+  a.download = `${charName}_stickers.json`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(url), 100);
+});
+
+</script>
+</body>
+</html>
